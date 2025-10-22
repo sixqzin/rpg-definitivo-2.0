@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chrono RPG • Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="screen active">
+    <div class="card auth-card">
+      <h1>🎲 Chrono RPG</h1>
+      <p class="subtitle">Entre no mundo das campanhas épicas</p>
+      <input id="loginUser" placeholder="Usuário" autocomplete="username">
+      <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
+<div class="row" style="justify-content:center;">
+  <button id="btnLogin" class="btn primary">Entrar</button>
+</div>
+
+      <p class="muted mt-2">Não tem conta? <a id="goRegister" href="#">Criar agora</a></p>
+    </div>
+  </div>
+
+  <!-- Register Screen -->
+  <div id="registerScreen" class="screen">
+    <div class="card auth-card">
+      <h1>✨ Criar Conta</h1>
+      <p class="subtitle">Junte-se à comunidade RPG</p>
+      <input id="regUser" placeholder="Escolha um usuário" autocomplete="username">
+      <input id="regPass" type="password" placeholder="Crie uma senha" autocomplete="new-password">
+      <label class="muted small">Avatar (opcional)</label>
+      <input id="regAvatar" type="file" accept="image/*">
+      <div class="row">
+        <button id="btnRegister" class="btn primary">Registrar</button>
+        <button id="goLogin" class="btn ghost">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="screen">
+    <aside class="sidebar card">
+      <div class="brand">
+        <h2>🎲 Chrono RPG </h2>
+        <small class="muted">Painel de Controle</small>
+      </div>
+
+      <div class="profile">
+        <img id="userAvatar" class="avatar" src="" alt="avatar">
+        <div class="profile-info">
+          <div id="welcomeUser" class="name">—</div>
+          <div id="roleBadge" class="badge">—</div>
+          <div id="masterTier" class="tier-badge" style="display:none;"></div>
+        </div>
+        <button id="btnUploadAvatar" class="btn ghost small" style="margin-top:8px;">📸 Alterar Avatar</button>
+        <input id="fileAvatar" type="file" accept="image/*" style="display:none">
+      </div>
+
+      <nav class="nav">
+        <button id="navPlayer" class="nav-btn active">🏹 Player</button>
+        <button id="navMaster" class="nav-btn">🧙 Mestre</button>
+        <button id="navAdmin" class="nav-btn">👑 Admin</button>
+        <button id="navMasterRequest" class="nav-btn" style="display:none;">⚔️ Tornar-se Mestre</button>
+      </nav>
+
+      <div class="sep"></div>
+
+      <button id="btnLogout" class="btn ghost">🚪 Sair</button>
+
+      <footer class="muted small text-center" style="margin-top:auto;">
+        Salvo Persistente • v2.0
+      </footer>
+    </aside>
+
+    <main class="main">
+      <!-- Player View -->
+      <section id="playerView" class="view active">
+        <div class="row space-between mb-2">
+          <div>
+            <h2>🎮 Campanhas Ativas</h2>
+            <p class="muted">Explore e participe de campanhas épicas</p>
+          </div>
+          <div class="muted small">
+            📌 Participando: <strong id="playerCampaignCount">0/2</strong>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card mb-2" style="padding:16px;">
+          <div class="row" style="gap:12px;flex-wrap:wrap;">
+            <input id="searchCampaigns" placeholder="🔍 Buscar campanhas..." style="flex:1;min-width:200px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#fff;">
+            <select id="filterCategory" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#fff;">
+              <option value="">Todas Categorias</option>
+            </select>
+            <select id="filterSystem" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#fff;">
+              <option value="">Todos Sistemas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="activeList" class="cards-grid"></div>
+
+        <h3>📋 Minhas Campanhas</h3>
+        <div id="myEnrollments" class="cards-grid"></div>
+
+        <h3>📅 Confirmação de Presença</h3>
+        <p class="muted">Confirme sua presença ou ausência nas próximas sessões</p>
+        <div id="attendanceList" class="cards-grid"></div>
+      </section>
+
+      <!-- Master View -->
+      <section id="masterView" class="view">
+        <div class="row space-between mb-2">
+          <div>
+            <h2>🧙 Painel do Mestre</h2>
+            <p class="muted">Gerencie suas campanhas</p>
+          </div>
+          <div>
+            <div class="muted small">📌 Limite: <strong id="masterCampaignCount">0/2</strong></div>
+            <div id="masterTierInfo" class="muted small"></div>
+          </div>
+        </div>
+
+        <div class="row" style="align-items:flex-start;gap:20px;">
+          <div class="card" style="flex:1;max-width:800px;">
+            <h3>✨ Criar Nova Campanha</h3>
+            <form id="formCreate" class="form">
+              <input id="campName" placeholder="Nome da campanha" required>
+              <input id="campSystem" placeholder="Sistema (ex: D&D 5e, Pathfinder)">
+              <textarea id="campDesc" placeholder="Descrição da campanha"></textarea>
+
+              <label>🏷️ Categorias (máx 3)</label>
+              <div class="predef">
+                <label><input type="checkbox" value="Medieval" class="catChk"> Medieval</label>
+                <label><input type="checkbox" value="Terror" class="catChk"> Terror</label>
+                <label><input type="checkbox" value="Mistério" class="catChk"> Mistério</label>
+                <label><input type="checkbox" value="Fantasia" class="catChk"> Fantasia</label>
+                <label><input type="checkbox" value="Sci-Fi" class="catChk"> Sci-Fi</label>
+              </div>
+              <input id="catFree" placeholder="Categoria personalizada (Enter para adicionar)">
+              <div id="catChips" class="chips-row"></div>
+
+              <label>⏰ Horários (máx 2)</label>
+              <div id="timeGrid" class="time-grid"></div>
+
+              <div class="row mt-2">
+                <button id="btnCreate" class="btn primary">
+                  <span class="btn-text">Criar Campanha</span>
+                  <span class="btn-loader" style="display:none;">⏳</span>
+                </button>
+                <button id="btnClear" type="button" class="btn ghost">Limpar</button>
+              </div>
+            </form>
+          </div>
+
+          <div style="flex:1;min-width:320px;">
+            <h3>📚 Minhas Campanhas</h3>
+            <div id="masterList" class="cards-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin View -->
+      <section id="adminView" class="view">
+        <div class="row space-between mb-2">
+          <div>
+            <h2>👑 Painel Admin</h2>
+            <p class="muted">Gerencie aprovações e usuários</p>
+          </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="stats-grid">
+          <div class="stat-card card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="statUsers">0</div>
+            <div class="stat-label">Usuários</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-icon">🎲</div>
+            <div class="stat-value" id="statCampaigns">0</div>
+            <div class="stat-label">Campanhas</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Pendentes</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="statActive">0</div>
+            <div class="stat-label">Ativas</div>
+          </div>
+        </div>
+
+        <h3>⏳ Aprovações Pendentes</h3>
+        <div id="pendingList" class="cards-grid"></div>
+
+        <h3>🎓 Requisições para Mestre</h3>
+        <div id="masterRequestsList" class="cards-grid"></div>
+
+        <h3>💥 Usuários</h3>
+        <div class="card mb-2" style="padding:16px;">
+          <input id="searchUsers" placeholder="🔍 Buscar usuários..." style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#fff;">
+        </div>
+        <div id="usersList" class="cards-grid"></div>
+
+        <h3>📊 Jogadores por Campanha</h3>
+        <div id="campaignPlayersList" class="cards-grid"></div>
+      </section>
+
+      <!-- Master Request View -->
+      <section id="masterRequestView" class="view">
+        <div class="card" style="max-width:800px;margin:0 auto;">
+          <h2>⚔️ Tornar-se Mestre</h2>
+          <p class="muted mb-2">Complete as provas abaixo para se tornar um Mestre de RPG</p>
+
+          <div id="requestStatus"></div>
+
+          <div class="requirement-card card">
+            <h3>📋 Requisitos</h3>
+            <div class="requirement-item">
+              <span class="req-icon" id="reqIcon1">⏳</span>
+              <span>Participar de pelo menos 3 sessões</span>
+              <span class="req-count" id="reqCount1">0/3</span>
+            </div>
+          </div>
+
+          <div class="exam-section">
+            <h3>📝 Provas</h3>
+            
+            <div class="card mb-2">
+              <h4>Prova 1: Conhecimento de RPG</h4>
+              <p class="muted small mb-2">Responda corretamente 3 de 4 perguntas</p>
+              <div id="exam1Questions"></div>
+              <button id="btnSubmitExam1" class="btn primary mt-2">Enviar Prova 1</button>
+            </div>
+
+            <div class="card">
+              <h4>Prova 2: Narrativa</h4>
+              <p class="muted small mb-2">Escreva um gancho de campanha criativo (mínimo 100 caracteres)</p>
+              <textarea id="exam2Narrative" placeholder="Descreva um gancho interessante para uma campanha de RPG..." style="width:100%;min-height:150px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#fff;font-family:inherit;"></textarea>
+              <button id="btnSubmitExam2" class="btn primary mt-2">Enviar Prova 2</button>
+            </div>
+          </div>
+
+          <div id="examResults" style="margin-top:20px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Attendance Modal -->
+  <div id="attendanceModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">📅 Confirmar Presença</h3>
+        <p class="muted" id="modalCampaign"></p>
+        <p class="muted small" id="modalSession"></p>
+      </div>
+      <div class="modal-body">
+        <div class="row" style="gap: 16px; margin-bottom: 20px;">
+          <button id="btnConfirmPresence" class="btn success" style="flex: 1;">
+            ✅ Vou Comparecer
+          </button>
+          <button id="btnConfirmAbsence" class="btn danger" style="flex: 1;">
+            ❌ Não Vou Comparecer
+          </button>
+        </div>
+        <div id="reasonSection" style="display: none;">
+          <label class="muted small" style="display: block; margin-bottom: 8px;">Motivo da ausência:</label>
+          <textarea id="absenceReason" placeholder="Explique brevemente o motivo da sua ausência..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelModal" class="btn ghost">Cancelar</button>
+        <button id="btnSubmitAttendance" class="btn primary" style="display: none;">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Campaign Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✏️ Editar Campanha</h3>
+      </div>
+      <div class="modal-body">
+        <form id="formEdit" class="form">
+          <input id="editName" placeholder="Nome da campanha" required>
+          <input id="editSystem" placeholder="Sistema">
+          <textarea id="editDesc" placeholder="Descrição"></textarea>
+          <button type="button" id="btnFinishCampaign" class="btn warning">🏁 Finalizar Campanha</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelEdit" class="btn ghost">Cancelar</button>
+        <button id="btnSaveEdit" class="btn primary">
+          <span class="btn-text">Salvar</span>
+          <span class="btn-loader" style="display:none;">⏳</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <template id="cardTemplate">
+    <div class="card campaign-card">
+      <div class="card-header">
+        <div class="title"></div>
+        <div class="meta"></div>
+      </div>
+      <div class="card-body">
+        <p class="desc"></p>
+        <div class="chips-row"></div>
+      </div>
+      <div class="card-footer">
+        <div class="left muted small"></div>
+        <div class="actions"></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
